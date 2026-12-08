@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
-    "@reduxjs/toolkit": "^2.15.0",
+    "@reduxjs/toolkit": "^2.16.0",
     "antd": "^6.7.1",
     "dayjs": "^1.11.23",
     "i18next": "^26.7.2",
