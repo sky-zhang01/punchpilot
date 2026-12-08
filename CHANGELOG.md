@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.12] - 2026-12-08
+
+### Security
+- Updated the development dependencies minimatch and cross-spawn to address reported vulnerabilities. They are not included in the production image.
+
+### Changed
+- Updated better-sqlite3 to 13.2.0 and Playwright to 1.65.1.
+- Updated client dependencies, including Redux Toolkit 2.15.0 and Ant Design 6.7.1.
+- Updated the development toolchain, including Vite 8.3.8 and Vitest 5.1.2.
+- Refreshed the Node.js 26.13.1 base image digest.
+- Public pull requests now run the public CI checks.
+
 ## [0.5.11] - 2026-11-15
 
 ### Security
