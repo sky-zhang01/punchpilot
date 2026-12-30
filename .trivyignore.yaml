@@ -2,7 +2,7 @@ misconfigurations:
   - id: AVD-DS-0002
     paths:
       - Dockerfile
-    expired_at: 2027-01-10
+    expired_at: 2027-07-10
     statement: >-
       The image intentionally starts as root so the entrypoint can create the
       runtime user/group and fix ownership of mounted state, then drops

@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.13] - 2026-12-31
+
+### Security
+- The Docker image moves from Node.js 26.13.1 to 26.15.1, which fixes a critical memory corruption in `JSON.parse()` (CVE-2026-143945). PunchPilot reads JSON request bodies before it checks the sign-in, so anyone who can reach it could send such input. According to Node.js this can crash the process and, under certain conditions, run code. Update soon.
+- The image also gets the Node.js December 2026 security release (26.15.0). Its high-severity fixes are in HTTP/2, TLS and public key parsing. PunchPilot runs no HTTP/2 or TLS server of its own.
+- Updated the Debian packages in the image (glibc, D-Bus and shadow). This closes 16 known vulnerabilities, three of them rated high.
+- Updated the development dependency Vite, whose development server had a critical vulnerability. It is not included in the production image.
+
+### Changed
+- Updated Playwright to 1.65.2. The bundled Chromium does not change.
+- Updated web app dependencies, including i18next 27, react-i18next 18, React Router 8.5.3, Redux Toolkit 2.16.0 and Ant Design 6.7.2.
+- Updated the development toolchain, including Vite 8.4, ESLint 10.16.0 and jsdom 31.
+- The image is built with npm 12.2.3 from the npm registry instead of a checksum-pinned archive. The Node.js version is now set only in the Dockerfile.
+- The CI and image publishing workflows use the tools that GitHub-hosted runners already have, instead of installing their own Node.js, npm and GitHub CLI.
+- The arm64 image is built with pointer authentication switched off in the emulator (`QEMU_CPU=max,pauth=off`), because Node.js 26.14 and later can crash there on some machines. If you build the image under emulation yourself, pass the same build argument.
+- The Trivy exception for the image starting as root now expires on 2027-07-10.
+
+### Removed
+- The scripts that installed Node.js, npm and GitHub CLI in the workflows.
+
 ## [0.5.12] - 2026-12-08
 
 ### Security

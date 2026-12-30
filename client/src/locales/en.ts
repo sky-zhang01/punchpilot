@@ -31,7 +31,7 @@ const en = {
     title: "PunchPilot",
     subtitle: "Attendance Automation",
     username: "Username",
-    password: "Password",
+    password: "Password", // gitleaks:allow
     signIn: "Sign In",
     enterUsername: "Please enter username",
     enterPassword: "Please enter password",
@@ -219,7 +219,7 @@ const en = {
       "Environment credentials detected ({{username}}). You can also configure via GUI below.",
     username: "Username",
     usernamePlaceholder: "Email address",
-    password: "Password",
+    password: "Password", // gitleaks:allow
     passwordPlaceholder: "Password",
     saveCredentials: "Save Credentials",
     verify: "Verify Connection",

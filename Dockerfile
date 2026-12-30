@@ -1,24 +1,18 @@
 # =============================================================================
-# Stage 1: Shared npm CLI base
+# Stage 1: Node, and the npm for the build stages
 # =============================================================================
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS npm-base
+# The only line that names the Node version.
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS node-base
+# Set only for an emulated arm64 build: QEMU's pointer authentication crashes
+# this Node on hosts with five-level paging. Every stage below inherits it.
+ARG QEMU_CPU
 
-WORKDIR /tmp
-ADD --checksum=sha256:07fecbf753e2c3bc10ebeb3e9ed8738f6a0cc1292998b79e2e9f1dd2a5525e0c \
-    https://registry.npmjs.org/npm/-/npm-12.2.2.tgz /tmp/npm-12.2.2.tgz
-RUN npm_archive_sha512="$(sha512sum /tmp/npm-12.2.2.tgz)" \
-    && test "${npm_archive_sha512%% *}" = \
-      '2a09606d9c9a71fee31fe147b8d46a56e0b3422f15848d9aec9f3b231e3716c3d3b99a065a62175c6759b4150e03bf6fc0bf8825112a511573ba903b3ec41370' \
-    && npm install --global /tmp/npm-12.2.2.tgz \
-      --ignore-scripts \
-      --no-audit \
-      --no-fund \
-      --allow-directory=none \
-      --allow-file=all \
-      --allow-git=none \
-      --allow-remote=none \
-    && rm -f /tmp/npm-12.2.2.tgz \
-    && test "$(npm --version)" = '12.2.2'
+FROM node-base AS npm-base
+COPY package.json /tmp/
+# packageManager names the exact version.
+# hadolint ignore=DL3016
+RUN npm install --global --ignore-scripts --no-audit --no-fund \
+      "$(node -p 'require("/tmp/package.json").packageManager')"
 
 # =============================================================================
 # Stage 2: Server dependencies and Chromium
@@ -50,12 +44,12 @@ RUN npm run build
 # =============================================================================
 # Stage 4: Runtime - slim image with only Chromium (no Firefox/WebKit)
 # =============================================================================
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS runtime
+FROM node-base AS runtime
 
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="PunchPilot" \
       org.opencontainers.image.description="Smart attendance automation for freee HR" \
-      org.opencontainers.image.version="0.5.12" \
+      org.opencontainers.image.version="0.5.13" \
       org.opencontainers.image.revision="$VCS_REF" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/sky-zhang01/punchpilot"

@@ -113,7 +113,9 @@ hardened_args=(
 )
 
 if [[ -z "$evidence_source" ]]; then
+  # Keeps Node alive where QEMU runs an arm64 image (see Dockerfile); native runs ignore it.
   docker run --rm -i \
+    -e QEMU_CPU=max,pauth=off \
     "${platform_args[@]}" \
     "${hardened_args[@]}" \
     "$image_ref" \

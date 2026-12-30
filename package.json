@@ -1,11 +1,11 @@
 {
   "name": "punchpilot",
-  "version": "0.5.12",
+  "version": "0.5.13",
   "private": true,
   "description": "Smart attendance automation for freee HR - auto clock-in/out with Web GUI and intelligent scheduling",
   "main": "server/server.js",
   "type": "module",
-  "packageManager": "npm@12.2.2",
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
@@ -14,13 +14,10 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "node tests/e2e/smoke.mjs",
     "test:watch": "vitest",
-    "lint:security": "node scripts/ci/security-lint-gate.mjs",
-    "lint:security:rebaseline": "node scripts/ci/security-lint-gate.mjs --update",
+    "lint:security": "eslint server",
     "audit": "npm audit",
     "audit:release-age": "node scripts/ci/dependency-release-age-check.mjs",
-    "housekeeping:branches": "node scripts/ci/branch-housekeeping.mjs",
-    "scan:dockerfile": "hadolint Dockerfile",
-    "publication:preflight": "node scripts/ci/publication-preflight.mjs --head HEAD --base origin/main --repo-name local"
+    "scan:dockerfile": "hadolint Dockerfile"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,7 +26,7 @@
     "es-module-lexer": "^3.0.5",
     "express": "^5.3.0",
     "node-cron": "^4.6.0",
-    "playwright": "^1.65.1"
+    "playwright": "^1.65.2"
   },
   "keywords": [
     "freee",
@@ -54,12 +51,9 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-security": "^4.2.1",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
-  },
-  "overrides": {
-    "minimatch": "11.0.10"
   }
 }

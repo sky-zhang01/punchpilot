@@ -16,9 +16,6 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
   DOCKER_BUILD_RECORD_UPLOAD: "false"
-  NODE_VERSION: 26.13.1
-  NPM_VERSION: 12.2.2
-  GH_VERSION: 2.103.3
   BUILDX_VERSION: v0.38.2
   BUILDKIT_IMAGE: moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
 
@@ -47,15 +44,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Install reviewed Node.js
-        run: bash scripts/ci/install-reviewed-node.sh
-
-      - name: Use reviewed npm CLI
-        run: bash scripts/ci/use-reviewed-npm.sh
-
-      - name: Install reviewed GitHub CLI
-        run: bash scripts/ci/install-reviewed-gh.sh
 
       - name: Bind release candidate
         id: candidate
@@ -204,7 +192,10 @@ jobs:
             docker buildx imagetools inspect --raw "$image" > "/tmp/recovered-${architecture}-manifest.json"
             config_digest=$(jq -er '.config.digest | select(test("^sha256:[0-9a-f]{64}$"))' "/tmp/recovered-${architecture}-manifest.json")
             docker pull --platform "linux/${architecture}" "$image" >/dev/null
-            test "$(docker image inspect "$image" --format '{{.Id}}')" = "$config_digest"
+            # Id is the manifest digest in Docker's containerd image store and
+            # the config digest in the classic one.
+            id=$(docker image inspect "$image" --format '{{.Id}}')
+            test "$id" = "$digest" || test "$id" = "$config_digest"
             test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "$architecture"
             test "$(docker image inspect "$image" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$EXPECTED_COMMIT"
             docker tag "$image" "punchpilot-release-scan:${architecture}"
@@ -246,7 +237,9 @@ jobs:
           push: false
           load: true
           tags: punchpilot-release-scan:arm64
-          build-args: VCS_REF=${{ steps.candidate.outputs.commit }}
+          build-args: |
+            VCS_REF=${{ steps.candidate.outputs.commit }}
+            QEMU_CPU=max,pauth=off
           cache-from: type=gha,scope=release-arm64
           cache-to: type=gha,mode=max,scope=release-arm64,ignore-error=true
           pull: true
@@ -367,9 +360,6 @@ jobs:
           EXPECTED_COMMIT: ${{ needs.build-and-scan.outputs.release_commit }}
         run: test "$(git rev-parse 'HEAD^{commit}')" = "$EXPECTED_COMMIT"
 
-      - name: Install reviewed GitHub CLI
-        run: bash scripts/ci/install-reviewed-gh.sh
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
@@ -470,7 +460,9 @@ jobs:
               image_by_digest="${REGISTRY}/${IMAGE_NAME}@${digest}"
               docker buildx imagetools inspect --raw "$image_by_digest" > "/tmp/existing-${architecture}-manifest.json"
               config_digest=$(jq -er '.config.digest | select(test("^sha256:[0-9a-f]{64}$"))' "/tmp/existing-${architecture}-manifest.json")
-              test "$(docker image inspect "punchpilot-release-scan:${architecture}" --format '{{.Id}}')" = "$config_digest"
+              # Either digest, as in the recovery step.
+              id=$(docker image inspect "punchpilot-release-scan:${architecture}" --format '{{.Id}}')
+              test "$id" = "$digest" || test "$id" = "$config_digest"
               docker pull --platform "linux/${architecture}" "$image_by_digest" >/dev/null
               test "$(docker image inspect "$image_by_digest" --format '{{.Architecture}}')" = "$architecture"
               revision=$(docker image inspect "$image_by_digest" \

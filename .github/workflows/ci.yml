@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: 26.13.1
   BUILDX_VERSION: v0.38.2
   BUILDKIT_IMAGE: moby/buildkit:v0.34.2@sha256:c5f8862f52499773af85bc07695b2379ef08e8002352b0df2c4864c91d78dabe
 
@@ -51,8 +50,6 @@ jobs:
             echo "Container accepted an unsafe root PUID." >&2
             exit 1
           fi
-      - name: Install reviewed Node.js
-        run: bash scripts/ci/install-reviewed-node.sh
       - name: Install pinned Trivy
         run: bash scripts/ci/install-trivy.sh
       - name: Scan built amd64 image

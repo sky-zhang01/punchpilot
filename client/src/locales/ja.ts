@@ -34,7 +34,7 @@ const ja = {
     password: "パスワード",
     signIn: "ログイン",
     enterUsername: "ユーザー名を入力してください",
-    enterPassword: "パスワードを入力してください",
+    enterPassword: "パスワードを入力してください", // gitleaks:allow
     failed: "ログインに失敗しました",
     resetHint: "ログイン情報を忘れた場合、以下のコマンドで初期化できます：",
     resetCommand: "docker exec -it punchpilot node server/reset-password.js",
@@ -48,7 +48,7 @@ const ja = {
     newUsername: "新しいユーザー名",
     usernamePlaceholder: "ユーザー名を選択（'admin' は不可）",
     usernameHint: "2文字以上。「admin」は使用できません。",
-    newPassword: "新しいパスワード",
+    newPassword: "新しいパスワード", // gitleaks:allow
     newPasswordPlaceholder: "強力なパスワードを作成",
     confirmPassword: "パスワード確認",
     confirmPasswordPlaceholder: "新しいパスワードを再入力",
@@ -551,11 +551,11 @@ const ja = {
     title: "プロフィール",
     currentUsername: "現在のユーザー名",
     changePassword: "パスワード変更",
-    currentPassword: "現在のパスワード",
+    currentPassword: "現在のパスワード", // gitleaks:allow
     currentPasswordPlaceholder: "現在のパスワードを入力",
-    newPassword: "新しいパスワード",
+    newPassword: "新しいパスワード", // gitleaks:allow
     newPasswordPlaceholder: "新しいパスワードを入力",
-    confirmPassword: "新しいパスワードの確認",
+    confirmPassword: "新しいパスワードの確認", // gitleaks:allow
     confirmPasswordPlaceholder: "新しいパスワードを再入力",
     save: "パスワードを更新",
     saving: "更新中...",
